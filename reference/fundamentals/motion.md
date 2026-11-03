@@ -93,6 +93,8 @@ Identical on **both platforms**.
 - Close: slides down toward the bottom edge.
 - Moving between heights is a drag, not a played animation.
 
+> **Android:** a full-height sheet is a full-screen activity. It still animates in from the bottom like any sheet, not with the activity's default horizontal entrance. Override the default transition rather than accepting it.
+
 Example: saving notifications for a trip. Uses `../components/bottom-sheet.md`; for the sheet variants and their rules see `../patterns/interaction-models.md`.
 
 ### Focused flow
@@ -106,7 +108,7 @@ A full-screen, self-contained task (purchase, onboarding). Vertical rather than 
 - Close: the same movement reversed.
 
 **Android**
-- Open: a short vertical movement combined with a cross-fade. Same axis as iOS, much shorter distance.
+- Open: a short vertical movement from the bottom combined with a cross-fade. Same axis as iOS, much shorter distance. A focused flow is a full-screen activity, so this replaces the activity's default horizontal entrance.
 - Close: the current screen scales down and slides downward, with a cross-fade.
 
 > Do not confuse this with an alert or dialog. Same full-bleed impression, different meaning: an alert interrupts and demands a response, a focused flow is a task the user chose to start. See `../patterns/interaction-models.md`.
@@ -131,4 +133,4 @@ Flag these rather than guessing at them:
 
 ## Source
 
-- ZeroHeight: Fundamentals → Motion (page `6693108`). The navigation-transition model above is a team decision of August 2026, not yet on that page.
+- ZeroHeight: Fundamentals → Motion (page `6693108`). The navigation-transition model above is a team decision of August 2026, not yet on that page. The Android bottom entrance for full-screen activities matches ZeroHeight → Patterns → Interaction Models (page `8100862`), which specifies the full-height sheet as a full-screen activity sliding in from the bottom.

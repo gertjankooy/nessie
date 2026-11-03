@@ -2,7 +2,7 @@
 pattern: Interaction Models
 zeroheight_page_id: 8100862
 zeroheight_url: https://design.ns.nl/4a05a30ad/v/latest/p/529255-interaction-models
-last_synced: 2026-08-26
+last_synced: 2026-11-03
 platforms: [ios, android]
 related: [layout, feedback-states]
 gaps: []
@@ -10,11 +10,11 @@ gaps: []
 
 # Interaction Models
 
-How users perform actions that require a choice, adjustment, or task completion across the NS app on iOS and Android. **Intent drives the choice, not visual size** — a full-height sheet and a focused flow both fill the screen but serve different purposes. Platform conventions are respected (cohesion over consistency); where iOS and Android differ, both are documented.
+How users perform actions that require a choice, adjustment, or task completion across the NS app on iOS and Android. **Intent drives the choice, not visual size:** a full-height sheet and a focused flow both fill the screen but serve different purposes. Platform conventions are respected (cohesion over consistency); where iOS and Android differ, both are documented. Navigation bars follow predictable rules: the bottom nav and top bar hide and reappear consistently based on which surface is active.
 
-> iOS uses native SwiftUI APIs directly; Android uses Nessie's `Nes`-prefixed implementations (e.g. `NesAlertDialog`, `NesPopupMenu`). This page is iOS/Android only — not web. It does not cover motion, toast/snackbar feedback, or onboarding.
+> iOS uses native SwiftUI APIs directly. Android uses Nessie's own implementations, prefixed `Nes` (e.g. `NesAlertDialog`): open source Material components copied into Nessie and adapted to its design decisions. This page is iOS/Android only, not web. It does not cover motion, toast/snackbar feedback, or onboarding. On Android, motion references Material motion tokens until Nessie has its own motion token system.
 >
-> Navigation **structure** — top bar, tabs vs bottom navigation, and back navigation — lives in `../fundamentals/layout.md` (Navigation region). This page owns the transient surfaces and actions layered on top of that structure.
+> Navigation **structure** (top bar, tabs vs bottom navigation, back navigation) lives in `../fundamentals/layout.md` (Navigation region). This page owns the transient surfaces and actions layered on top of that structure.
 >
 > **Local guidance — keep on sync (authored ahead of ZeroHeight; not a removal).** How these surfaces arrive and leave (direction and per-platform behaviour) is documented in `../fundamentals/motion.md`. That page supersedes the "does not cover motion" note above.
 
@@ -29,8 +29,8 @@ How users perform actions that require a choice, adjustment, or task completion 
 - [Presentation](#presentation)
   - [Sheet](#sheet)
   - [Focused flow](#focused-flow)
-  - [Persistent panel: map context](#persistent-panel--map-context)
-  - [Persistent panel: active journey](#persistent-panel--active-journey)
+  - [Persistent panel: map context](#persistent-panel-map-context)
+  - [Persistent panel: active journey](#persistent-panel-active-journey)
   - [Layering & stacking](#layering--stacking)
 - [Choosing the right pattern](#choosing-the-right-pattern)
 - [Source](#source)
@@ -41,65 +41,78 @@ How users perform actions that require a choice, adjustment, or task completion 
 Patterns triggered directly by the user (a button tap or long press) that surface choices or initiate actions without a new surface.
 
 ### Overflow menu
-`pattern: overflow-menu` · iOS pull-down (`UIMenu`) · Android `NesPopupMenu`
-- A list of secondary actions anchored to an explicit `⋯` (iOS) / `⋮` (Android) trigger; the trigger's scope must match the actions' scope (page-level in the top bar, item-level on a card/row).
+`pattern: overflow-menu` · iOS pull-down button (`UIMenu`) · Android overflow menu (`PopupMenu`)
+- A list of secondary actions anchored to an explicit `⋯` (iOS) / `⋮` (Android) trigger, appearing directly next to it; the trigger's scope must match the actions' scope (page-level in the top bar, item-level on a card/row).
 - **Use when:** 2–5 secondary actions that don't need persistent visibility and relate to the screen or an element.
-- **Don't use when:** more than 5 actions, or actions needing toggles/adjustable settings — use a **Sheet**.
-- **Rules:** order top-to-bottom by frequency; destructive actions last and in red; a destructive selection is followed by an **Action sheet** (iOS) / **Alert** (Android), never executed immediately. A pull-down menu is not a replacement for a properly structured action list.
+- **Don't use when:** more than 5 actions, or actions needing toggles/adjustable settings: use a **Sheet**.
+- **Rules:** order top-to-bottom by frequency; destructive actions last and in red; a destructive selection is followed by an **Action sheet** (iOS) / **Alert** (Android), never executed immediately. More than 5 actions, or actions that need supporting context to understand, belong in a Sheet: a pull-down menu is not a replacement for a properly structured action list.
 
 ### Pop-up menu
-`pattern: popup-menu` · iOS pop-up button (`UIButton` + `UIMenu`) · Android exposed dropdown (`NesPopupMenu`)
+`pattern: popup-menu` · iOS pop-up button (`UIButton` + `UIMenu`) · Android menu (`PopupMenu`)
 - An explicit button reflecting the current selection; tapping reveals mutually exclusive options and the label updates to the chosen value.
-- **Use when:** a control has mutually exclusive options (sort, filter, appearance), the current selection should stay visible, and the trigger needs to be permanently visible rather than hidden behind a long press (see `../components/list-items.md` for platform differences).
-- **Rules:** reflect the selection in the label; dismiss on selection (no confirm); only for selecting options, never for actions or anything with side effects.
+- **Use when:** a control has mutually exclusive options (sort, filter, appearance) and the current selection should stay visible in the trigger.
+- **Don't use when:** there are more than 5 options. Consider a follow-up screen where the selection is made, especially when users need more context per option to choose.
+- **Rules:** reflect the selection in the label; dismiss on selection (no confirm); only for selecting options, never for actions, and not when options have side effects or need confirmation.
 
 ### Action sheet
-`pattern: action-sheet` · **iOS only** (`.confirmationDialog()`); on Android use an **Alert** (≤3 options) or a **Sheet**.
-- A confirmation step for a destructive or irreversible action, triggered from a button or as a follow-up to a destructive overflow option.
+`pattern: action-sheet` · **iOS only** (`.confirmationDialog()`); on Android use an **Alert** (≤3 options) or a **Sheet** (more options).
+- A confirmation step for a destructive or irreversible action (delete, remove, log out), triggered from a button (such as a `⋯` on a widget) or as a follow-up to a destructive overflow option.
 - **Use when:** an action is destructive/irreversible and the user should understand what's affected before confirming. When the trigger has only a few options and at least one is destructive, skip the overflow menu and go straight to an action sheet.
 - **Rules:** title names what's affected ("Delete widget"); add a short description only when the consequence isn't obvious from the title; label the destructive button with a specific verb (not "OK"); when the only option is destructive, Cancel is always a separate button.
 
 ### Alert
 `pattern: alert` · iOS `.alert()` · Android `NesAlertDialog`
-- A system-initiated interruption requiring immediate response.
-- **Use when:** something critical needs acknowledgment, a permission is required, or an error blocks progress.
-- **Rules:** keep to two buttons where possible (a third only when genuinely needed); title is a short statement/question, not "Error"; button labels are specific verbs ("Go to settings", "Try again"); never for marketing or non-critical info. Destructive confirmations use an action sheet (iOS), not an alert.
+- A system-initiated interruption requiring immediate response before anything else can happen; it warns about something the user may not have anticipated.
+- **Use when:** something critical needs acknowledgment, a permission is required (location, notifications), or an error blocks progress.
+- **Rules:** keep to two buttons where possible (a third only when genuinely needed, such as system permission prompts); title is a short statement/question, not "Error"; a description is optional, only when the title alone isn't enough; button labels are specific verbs ("Go to settings", "Try again"), not "OK" or "Cancel" unless truly generic; never for marketing or non-critical info.
 
 ## Presentation
 
-Patterns that introduce a new surface above the current screen.
+Patterns that introduce a new surface above the current screen, temporarily or persistently.
 
-> Task surfaces (sheets, focused flows) carry their own **plain** top bar — white/transparent, not the branded main-nav bar. The bottom nav is already hidden here, so focus stays on the task, not the branding. See `../components/top-bar.md` → Surface.
+> Task surfaces (sheets, focused flows) carry their own **plain** top bar: white/transparent, not the branded main-nav bar. The bottom nav is already hidden here, so focus stays on the task, not the branding. See `../components/top-bar.md` → Surface.
 
 ### Sheet
-`pattern: sheet` · iOS `.sheet()` (medium/large detent) · Android `NesBottomSheetDialogFragment`
-- Slides up from the bottom; the user stays conceptually tied to the originating screen. Size follows content complexity, not interaction type.
-- **Partial** (`variant: partial`): single selections or short adjustments. Dismiss on selection when the choice itself is the action; keep the sheet open when the selection leads into a next step, or when a pre-selection has to be confirmed first. Use an explicit **Apply** when several settings are configured together. Show a grab handle **only** when the sheet supports multiple detents and can be dragged between them; a fixed-height partial sheet that only dismisses needs none.
-- **Full height** (`variant: full-height`): stops at the status bar, revealing the screen underneath with a scrim on top; for more vertical space or multiple fields. Cancelling with unsaved changes triggers an action sheet (iOS) / alert (Android) to confirm discard.
-- **Toolbar actions:** the dismiss action sits on the **right** by default. It moves left only when paired with a confirming action such as Save or Apply, which then takes the right as the primary forward-moving action. A confirming action may stay disabled until the required input is complete: a Nessie decision rather than a platform rule, applied consistently across sheets that save data.
-- **Drag to dismiss:** on by default; disable when the sheet must not close by gesture, either because the user has to complete something first or because it needs to stay anchored to its context. A sheet with drag-to-dismiss disabled always keeps an explicit dismiss action. When disabled, iOS bounces the drag to signal the sheet can't close this way; Android simply doesn't respond. On iOS, dragging down with unsaved changes can trigger a system action sheet to confirm discard, but only when the app explicitly enables that. Tapping the dimmed area dismisses unless there are unsaved changes.
+`pattern: sheet`
+- Slides up from the bottom; the user stays conceptually tied to the originating screen. The sheet is an extension of that context, not a new destination. Size follows content complexity, not interaction type.
+- **Partial** (`variant: partial`) · iOS `.sheet()` medium detent · Android modal bottom sheet (`NesModalBottomSheetLayout`): single selections or short adjustments. Dismiss on selection when the choice itself is the action; keep the sheet open when the selection leads into a next step, or when a pre-selection has to be confirmed first. Use an explicit **Apply** when several settings are configured together. Show a grab handle **only** when the sheet supports multiple detents and can be dragged between them; a fixed-height partial sheet that only dismisses needs none.
+- **Full height** (`variant: full-height`) · iOS `.sheet()` large detent · Android full-screen activity sliding in from the bottom: for more vertical space or multiple fields. On iOS it stops at the status bar, revealing the screen underneath with a scrim on top; always dimmed. Cancelling with unsaved changes must trigger an action sheet (iOS) / alert (Android) to confirm discard.
+> **Android:** a full-height sheet opens full screen (or as a bottom sheet) instead of stopping at the status bar.
+- **Toolbar actions** follow from how changes are kept:
+
+  | Scenario | iOS | Android |
+  | :--- | :--- | :--- |
+  | Changes apply immediately | Close on the right | **Full height:** close on the left · **Partial:** close on the right |
+  | Changes are saved together | Cancel on the left, Check on the right | Close on the left, Save on the right |
+
+  A confirming action may stay disabled until the required input is complete: a Nessie decision rather than a platform rule, applied consistently across sheets that save data.
+- **Drag to dismiss:** on by default on both platforms; disable when the sheet must not close by gesture, either because the user has to complete something first or because it needs to stay anchored to its context. A sheet with drag-to-dismiss disabled always keeps an explicit dismiss action. When disabled, iOS bounces the drag to signal the sheet can't close this way; Android simply doesn't respond. On iOS, dragging down with unsaved changes can trigger a system action sheet to confirm discard, but only when the app explicitly enables that.
+- **Dimming layer:** tapping the dimmed area dismisses the sheet, unless there are unsaved changes.
 
 ### Focused flow
-`pattern: focused-flow` · iOS `.fullScreenCover()` · Android `NesActivityFullScreen`
+`pattern: focused-flow` · iOS `.fullScreenCover()` · Android full-screen activity
 - A full-screen (no top gap) presentation for a self-contained task with a clear start and end; the user can't return without completing or cancelling.
 - **Use when:** the interaction spans one or multiple focused steps, has a clear completion milestone (purchase, onboarding), and doesn't need the originating context.
-- **Dismissal:** an optional exit action sits top right, labelled for the flow (**Close** for a purchase, **Skip** for onboarding, **Later** for setup); when present it stays on every step and disappears only once the flow completes. From step two a back button appears top left. The forward action sits at the bottom of each step and ideally names the next one ("Order", "Confirm & Pay"), with a completing label on the final step. Closing with several inputs already entered may warn via an action sheet that input will be lost, as a per-context consideration rather than a fixed rule. Completing returns to the originating screen.
+- **Dismissal:** an optional exit action sits top right, labelled for the flow (**Close** for a purchase, **Skip** for onboarding, **Later** for setup); when present it stays on every step and disappears only once the flow completes. From step two a back button appears top left. The forward action sits at the bottom of each step and ideally names the next one ("Order", "Confirm & Pay"), with a completing label on the final step (Confirm, Pay). Closing with several inputs already entered may warn via an action sheet that input will be lost, as a per-context consideration rather than a fixed rule. Completing returns to the originating screen.
 
-### Persistent panel — map context
+### Persistent panel: map context
 `pattern: persistent-panel` `context: map` · iOS non-modal `.sheet()` with detents · Android `NesBottomSheet`
-- A panel over an active map (Maps, Disruptions). Three states — collapsed, half height, full height — dragged between; no drag-to-dismiss, closed only explicitly.
-- Collapsed/half: map stays visible and interactive, top bar and bottom nav visible. Full height: stops below the top bar, a sliver of map stays visible.
-- Opening a detail hides all nav bars and zooms the map; from full height the panel first collapses to partial so map context stays visible. Contextual details open as a partial sheet with no dimming, so the map stays visible; if the content warrants it the sheet can take a second detent, signalled by a grab handle, with drag-to-dismiss disabled at the smaller detent so it stays anchored and closes only via the explicit dismiss button. It stays a detail, not a panel: no independent navigation, and it closes on dismiss. Informational details open as a full dimmed sheet.
+- A panel over an active map (Maps, Disruptions): the map is part of the interaction, not background. Three states (collapsed, half height, full height) dragged between; no drag-to-dismiss, closed only explicitly.
+- Collapsed/half: map stays visible and interactive, top bar and bottom nav visible. Full height: stops below the top bar (if there is one), a sliver of map stays visible.
+- **Opening a detail** hides all nav bars and zooms or pans the map to the item; the detail sheet's dismiss button is then the only navigation affordance. From full height the panel first collapses to partial so map context stays visible. On dismiss, the nav bars slide back in and the map returns to its previous state.
+- **Contextual details** (a specific disruption, train, or map item) open as a partial sheet with no dimming, so the map stays visible; if the content warrants it the sheet can take a second detent, signalled by a grab handle, with drag-to-dismiss disabled at the smaller detent so it stays anchored and closes only via the explicit dismiss button. It stays a detail, not a panel: no independent navigation, and it closes on dismiss. **Informational details** with no map relationship (a general disruption message) open as a full dimmed sheet.
 > **iOS 26+:** the collapsed/half panel has side padding and rounded corners matching the floating bottom nav, with concentric radius as it expands; full width at full height. Android is full width at all states.
 
-### Persistent panel — active journey
-`pattern: persistent-panel` `context: active-journey` · iOS `bottomAccessory` · Android custom card
-- A compact surface floating above the bottom nav, visible across screens for an active journey. Tapping opens a full sheet with the complete detail; persists until the journey ends; no drag-to-dismiss.
+### Persistent panel: active journey
+`pattern: persistent-panel` `context: active-journey` · iOS `bottomAccessory` · Android custom card or sticky footer
+- A compact surface floating above the bottom nav, visible across screens for an active journey.
+- **Use when:** a journey is in progress, the user needs persistent awareness and quick access, and may navigate elsewhere in the app meanwhile.
+- Tapping opens a full sheet with the complete detail; persists until the journey is completed or cancelled; no drag-to-dismiss.
 > **iOS 26+:** on scroll the bottom nav collapses to the active tab icon and the journey panel slides into the centre in a minimal form (still tappable to open the full sheet).
 
 ### Layering & stacking
 `pattern: stacking`
-- A partial sheet can stack over a full-height sheet (e.g. travel options → transport preferences); a sheet can stack over a focused flow (e.g. terms/info during purchase). On dismiss, the surface beneath is restored exactly as it was — no state lost, no navigation.
+- A partial sheet can stack over a full-height sheet (e.g. travel options → transport preferences; the selected value is reflected in the trigger on return); a sheet can stack over a focused flow (e.g. terms/info during purchase; the flow resumes at the same step). On dismiss, the surface beneath is restored exactly as it was: no state lost, no navigation.
 - **Bottom nav:** hidden behind any sheet or focused flow; visible at all heights of a map-context panel (hidden when a detail opens); visible behind an active-journey panel.
 
 ## Choosing the right pattern
@@ -108,7 +121,7 @@ Patterns that introduce a new surface above the current screen.
 | Secondary actions on a screen or element | Overflow menu |
 | Pick one option from several | Pop-up menu |
 | More than 5 actions, or actions needing context | Sheet |
-| A destructive action needs confirmation | Action sheet (iOS) / Alert (Android) |
+| A destructive action needs confirmation | Action sheet |
 | The system must interrupt with something critical | Alert |
 | A simple selection or short adjustment | Sheet (partial) |
 | A multi-field configuration needing space | Sheet (full height) |
@@ -117,4 +130,4 @@ Patterns that introduce a new surface above the current screen.
 | An active journey needing awareness across screens | Persistent panel, active journey |
 
 ## Source
-- ZeroHeight: https://design.ns.nl/4a05a30ad/v/latest/p/529255-interaction-models (page `8100862`, synced 2026-08-26)
+- ZeroHeight: https://design.ns.nl/4a05a30ad/v/latest/p/529255-interaction-models (page `8100862`, synced 2026-11-03)

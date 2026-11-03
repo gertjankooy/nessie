@@ -117,4 +117,4 @@ Patterns outrank components for "which one should I use". Start with Interaction
 - [LICENSE-docs.md](https://raw.githubusercontent.com/gertjankooy/nessie/main/LICENSE-docs.md): CC BY 4.0 for the docs; NS trademarks and brand assets are not licensed
 - [tools/cli/README.md](https://raw.githubusercontent.com/gertjankooy/nessie/main/tools/cli/README.md): the `nessie-skill` installer for Claude Code, Cursor, Codex, Copilot
 
-The whole skill in one file (~84K tokens, needs a large context window): [llms-full.txt](https://raw.githubusercontent.com/gertjankooy/nessie/main/llms-full.txt)
+The whole skill in one file (~85K tokens, needs a large context window): [llms-full.txt](https://raw.githubusercontent.com/gertjankooy/nessie/main/llms-full.txt)

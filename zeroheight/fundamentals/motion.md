@@ -57,6 +57,8 @@ Identical on **both platforms**.
 - Close: slides down toward the bottom edge.
 - Moving between heights is a drag, not a played animation.
 
+> **Android:** a full-height sheet is a full-screen activity. It still animates in from the bottom like any sheet, not with the activity's default horizontal entrance. Override the default transition rather than accepting it.
+
 Example: saving notifications for a trip. Uses [Bottom Sheet](https://design.ns.nl/4a05a30ad/v/latest/p/438def-bottom-sheet); for the sheet variants and their rules see [Interaction Models](https://design.ns.nl/4a05a30ad/v/latest/p/529255-interaction-models).
 
 ### Focused flow
@@ -68,7 +70,7 @@ A full-screen, self-contained task (purchase, onboarding). Vertical rather than 
 - Close: the same movement reversed.
 
 **Android**
-- Open: a short vertical movement combined with a cross-fade. Same axis as iOS, much shorter distance.
+- Open: a short vertical movement from the bottom combined with a cross-fade. Same axis as iOS, much shorter distance. A focused flow is a full-screen activity, so this replaces the activity's default horizontal entrance.
 - Close: the current screen scales down and slides downward, with a cross-fade.
 
 > Do not confuse this with an alert or dialog. Same full-bleed impression, different meaning: an alert interrupts and demands a response, a focused flow is a task the user chose to start. See [Interaction Models](https://design.ns.nl/4a05a30ad/v/latest/p/529255-interaction-models).
